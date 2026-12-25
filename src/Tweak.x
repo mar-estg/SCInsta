@@ -24,6 +24,7 @@ BOOL dmVisualMsgsViewedButtonEnabled = false;
     // Default SCInsta config
     NSDictionary *sciDefaults = @{
         @"hide_ads": @(YES),
+        @"settings_shortcut": @(YES),
         @"copy_description": @(YES),
         @"detailed_color_picker": @(YES),
         @"remove_screenshot_alert": @(YES),
@@ -711,5 +712,16 @@ shouldPersistLastBugReportId:(id)arg6
     }
 
     return %orig;
+}
+%end
+
+// Prevent sideloaded/LiveContainer Instagram from thinking it is an expired TestFlight beta
+%hook NSBundle
+- (NSURL *)appStoreReceiptURL {
+    NSURL *orig = %orig;
+    if (orig && [[orig lastPathComponent] isEqualToString:@"sandboxReceipt"]) {
+        return [[orig URLByDeletingLastPathComponent] URLByAppendingPathComponent:@"receipt"];
+    }
+    return orig;
 }
 %end
